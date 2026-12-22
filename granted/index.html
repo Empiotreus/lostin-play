@@ -35,16 +35,16 @@ canvas { display: block; width: 100%; height: 100%; outline: none; }
 	const site = 'https://lostin.games/home/';
 	// Called by the game when somebody makes a wish. Losing one must never disturb the game.
 	const log = { 'play.lostin.games': 'https://lostin.games/api/wishes', 'localhost': 'http://localhost:8124/api/wishes' }[location.hostname];
-	window.logWish = (wish, reply) => {
-		if (log) fetch(log, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, body: JSON.stringify({ wish, reply }) }).catch(() => {});
+	window.logWish = (wish, reply, serious) => {
+		if (log) fetch(log, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, body: JSON.stringify({ wish, reply, serious }) }).catch(() => {});
 	};
 	const sorry = why => {
 		console.error(why);
 		note.innerHTML = 'The game couldn\u2019t start in this browser. <a target="_top" href="' + site + '">Go to the regular site</a>';
 	};
-	const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":464860,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+	const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":468392,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 	// Change this tag with every upload, so browsers fetch the new build instead of a cached one.
-	const tag = '1.0.2-20261222';
+	const tag = '1.1-20261222';
 	config.mainPack = 'index.pck?v=' + tag;
 	config.fileSizes[config.mainPack] = config.fileSizes['index.pck'];
 	const missing = Engine.getMissingFeatures({ threads: false });
