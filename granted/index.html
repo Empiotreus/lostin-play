@@ -38,6 +38,18 @@ canvas { display: block; width: 100%; height: 100%; outline: none; }
 (() => {
 	const load = document.getElementById('load'), bar = document.querySelector('#bar i'), note = document.getElementById('note');
 	const site = 'https://lostin.games/home/';
+	// Browsers leave audio worklets out on plain http, such as a Wi-Fi address used for testing, and the engine
+	// stops without them. Sounds play as samples and only need the worklet to exist, so give it an empty one.
+	if (window.BaseAudioContext && !window.AudioWorkletNode) {
+		Object.defineProperty(BaseAudioContext.prototype, 'audioWorklet', { value: { addModule: () => Promise.resolve() } });
+		window.AudioWorkletNode = function (ctx) {
+			const node = ctx.createGain();
+			const none = { value: 0, setValueAtTime() { return none; }, cancelScheduledValues() { return none; } };
+			Object.defineProperty(node, 'port', { value: { postMessage() {}, onmessage: null } });
+			Object.defineProperty(node, 'parameters', { value: new Map([['reset', none]]) });
+			return node;
+		};
+	}
 	// Called by the game when somebody makes a wish. Losing one must never disturb the game.
 	const log = { 'play.lostin.games': 'https://lostin.games/api/wishes', 'localhost': 'http://localhost:8124/api/wishes' }[location.hostname];
 	window.logWish = (wish, reply, serious) => {
@@ -66,9 +78,9 @@ canvas { display: block; width: 100%; height: 100%; outline: none; }
 		console.error(why);
 		note.innerHTML = 'The game couldn\u2019t start in this browser. <a target="_top" href="' + site + '">Go to the regular site</a>';
 	};
-	const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":492308,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+	const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":529944,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 	// Change this tag with every upload, so browsers fetch the new build instead of a cached one.
-	const tag = '1.5.2-20261223';
+	const tag = '1.6.0-20261224b';
 	config.mainPack = 'index.pck?v=' + tag;
 	config.fileSizes[config.mainPack] = config.fileSizes['index.pck'];
 	const missing = Engine.getMissingFeatures({ threads: false });
