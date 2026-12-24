@@ -78,9 +78,9 @@ canvas { display: block; width: 100%; height: 100%; outline: none; }
 		console.error(why);
 		note.innerHTML = 'The game couldn\u2019t start in this browser. <a target="_top" href="' + site + '">Go to the regular site</a>';
 	};
-	const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":529944,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+	const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":526120,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 	// Change this tag with every upload, so browsers fetch the new build instead of a cached one.
-	const tag = '1.6.0-20261224b';
+	const tag = '1.6.1-20261224';
 	config.mainPack = 'index.pck?v=' + tag;
 	config.fileSizes[config.mainPack] = config.fileSizes['index.pck'];
 	const missing = Engine.getMissingFeatures({ threads: false });
