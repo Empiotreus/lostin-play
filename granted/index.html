@@ -51,10 +51,21 @@ canvas { display: block; width: 100%; height: 100%; outline: none; }
 		};
 	}
 	// Called by the game when somebody makes a wish. Losing one must never disturb the game.
-	const log = { 'play.lostin.games': 'https://lostin.games/api/wishes', 'localhost': 'http://localhost:8124/api/wishes' }[location.hostname];
+	const log = { 'play.lostin.games': 'https://lostin.games/api/', 'localhost': 'http://localhost:8124/api/' }[location.hostname];
+	const post = (where, body) => fetch(log + where, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, body }).catch(() => {});
 	window.logWish = (wish, reply, serious) => {
-		if (log) fetch(log, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, body: JSON.stringify({ wish, reply, serious }) }).catch(() => {});
+		if (log) post('wishes', JSON.stringify({ wish, reply, serious }));
 	};
+	// Called with the whole run after every choice. Sent a few seconds later, or at once when the page is closed or hidden.
+	let run = '', later = 0;
+	const sendRun = () => { clearTimeout(later); later = 0; if (run) post('runs', '{"v":"' + tag + '","run":' + run + '}'); run = ''; };
+	window.logRun = text => {
+		if (!log || navigator.globalPrivacyControl) return;
+		run = text;
+		later = later || setTimeout(sendRun, 4000);
+	};
+	addEventListener('pagehide', sendRun);
+	document.addEventListener('visibilitychange', () => { if (document.hidden) sendRun(); });
 	// Phones only open the keyboard for a real text field that was tapped, and the game is one big picture.
 	// So on touch screens this field lies over the wish box. The game places it (_phone_box in main.gd).
 	if ('ontouchstart' in window) {
@@ -78,9 +89,9 @@ canvas { display: block; width: 100%; height: 100%; outline: none; }
 		console.error(why);
 		note.innerHTML = 'The game couldn\u2019t start in this browser. <a target="_top" href="' + site + '">Go to the regular site</a>';
 	};
-	const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":526360,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+	const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":538968,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 	// Change this tag with every upload, so browsers fetch the new build instead of a cached one.
-	const tag = '1.6.3-20261224';
+	const tag = '1.7.0-20261224';
 	config.mainPack = 'index.pck?v=' + tag;
 	config.fileSizes[config.mainPack] = config.fileSizes['index.pck'];
 	const missing = Engine.getMissingFeatures({ threads: false });
