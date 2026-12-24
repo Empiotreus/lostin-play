@@ -66,6 +66,19 @@ canvas { display: block; width: 100%; height: 100%; outline: none; }
 	};
 	addEventListener('pagehide', sendRun);
 	document.addEventListener('visibilitychange', () => { if (document.hidden) sendRun(); });
+	// A tab that stays open keeps the old game. So on the front page, look whether there's a newer one and load it.
+	let menu = false;
+	const fresh = async () => {
+		if (!menu || document.hidden) return;
+		try {
+			const now = ((await (await fetch(location.pathname + '?now=' + Date.now(), { cache: 'no-store' })).text()).match(/tag = '(\d[^']+)'/) || [])[1];
+			if (!now || now === tag || !menu || sessionStorage.getItem('fresh') === now) return;
+			sessionStorage.setItem('fresh', now); // once for each version, so it can never go round in circles
+			location.replace(location.pathname + '?v=' + now);
+		} catch (e) {}
+	};
+	window.atMenu = yes => { menu = yes; fresh(); };
+	document.addEventListener('visibilitychange', fresh);
 	// Phones only open the keyboard for a real text field that was tapped, and the game is one big picture.
 	// So on touch screens this field lies over the wish box. The game places it (_phone_box in main.gd).
 	if ('ontouchstart' in window) {
@@ -89,9 +102,9 @@ canvas { display: block; width: 100%; height: 100%; outline: none; }
 		console.error(why);
 		note.innerHTML = 'The game couldn\u2019t start in this browser. <a target="_top" href="' + site + '">Go to the regular site</a>';
 	};
-	const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":538968,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+	const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":546520,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 	// Change this tag with every upload, so browsers fetch the new build instead of a cached one.
-	const tag = '1.7.0-20261224';
+	const tag = '1.8.0-20261224';
 	config.mainPack = 'index.pck?v=' + tag;
 	config.fileSizes[config.mainPack] = config.fileSizes['index.pck'];
 	const missing = Engine.getMissingFeatures({ threads: false });
